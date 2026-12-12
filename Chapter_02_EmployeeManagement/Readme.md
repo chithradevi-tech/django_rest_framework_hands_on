@@ -4,10 +4,6 @@
 
 This project demonstrates how to build an Employee Management REST API using Django REST Framework (DRF).
 
-The project uses an in-memory Python list and dictionaries to store employee records. It does not use Django Models, ORM, or a database.
-
-It covers both Function-Based Views (FBV) and Class-Based Views (CBV), along with serializers, CRUD operations, filtering, sorting, pagination, exception handling, and HTTP response status codes.
-
 ## 2. Technologies Used
 
 - Python
@@ -204,73 +200,8 @@ serializer.is_valid(raise_exception=True)
 
 All submitted records are validated before they are added to the in-memory store.
 
-## 9. Function-Based View API Endpoints
 
-Base URL:
-
-```text
-/api/fbv/
-```
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | employees/ | Get all employees |
-| GET | employees/{id}/ | Get employee by ID |
-| POST | employees/create/ | Create employee |
-| PUT | employees/update/{id}/ | Update employee |
-| PATCH | employees/patch/{id}/ | Partially update employee |
-| DELETE | employees/delete/{id}/ | Delete employee |
-| DELETE | employees/delete-no-content/{id}/ | Delete with 204 response |
-| GET | employees/department/{department}/city/{city}/ | Filter by path parameters |
-| GET | employees/details/{department}/{city}/{min_salary}/ | Filter using multiple path parameters |
-| GET | employees/search/ | Search employees |
-| GET | employees/filter/ | Filter employees |
-| GET | employees/advanced-filter/ | Advanced filtering |
-| GET | employees/sort/ | Sort employees |
-| GET | employees/pagination/ | Paginate employees |
-| GET | employees/complete-search/ | Combined search and filtering |
-| GET | employees/statistics/ | Employee statistics |
-| POST | employees/bulk-create/ | Create multiple employees |
-| POST | employees/bulk-delete/ | Delete multiple employees |
-| GET | employees/exists/{id}/ | Check employee existence |
-| HEAD | employees/head/ | HEAD request example |
-| OPTIONS | employees/options/ | OPTIONS request example |
-| GET | exceptions/ | Exception examples |
-| GET | custom-exception/ | Custom exception example |
-| GET | server-error/ | Server error example |
-| GET | redirect/ | Redirect response examples |
-| GET | status-code/ | HTTP status code examples |
-
-## 10. Class-Based View API Endpoints
-
-Base URL:
-
-```text
-/api/cbv/
-```
-
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | employees/ | Get all employees |
-| POST | employees/ | Create employee |
-| GET | employees/{id}/ | Get employee by ID |
-| PUT | employees/{id}/ | Update employee |
-| PATCH | employees/{id}/ | Partially update employee |
-| DELETE | employees/{id}/ | Delete employee |
-| GET | employees/department/{department}/city/{city}/ | Filter by path parameters |
-| GET | employees/filter/ | Filter employees |
-| GET | employees/advanced-filter/ | Advanced filtering |
-| GET | employees/sort/ | Sort employees |
-| GET | employees/pagination/ | Paginate employees |
-| GET | employees/complete-search/ | Combined search and filtering |
-| GET | employees/statistics/ | Employee statistics |
-| POST | employees/bulk-create/ | Create multiple employees |
-| POST | employees/bulk-delete/ | Delete multiple employees |
-| GET | exceptions/ | Exception examples |
-| GET | custom-exception/ | Custom exception example |
-| GET/HEAD | employees/head/ | HEAD request example |
-
-## 11. Example API Requests
+## 9. Example API Requests
 
 ### Get all employees
 
@@ -369,83 +300,3 @@ Request body:
 ]
 ```
 
-## 12. HTTP Status Codes
-
-The project demonstrates common HTTP status codes:
-
-| Status Code | Meaning |
-|---|---|
-| 200 | OK |
-| 201 | Created |
-| 202 | Accepted |
-| 204 | No Content |
-| 301 | Moved Permanently |
-| 302 | Found |
-| 303 | See Other |
-| 307 | Temporary Redirect |
-| 308 | Permanent Redirect |
-| 400 | Bad Request |
-| 401 | Unauthorized |
-| 403 | Forbidden |
-| 404 | Not Found |
-| 405 | Method Not Allowed |
-| 409 | Conflict |
-| 415 | Unsupported Media Type |
-| 422 | Unprocessable Content |
-| 429 | Too Many Requests |
-| 500 | Internal Server Error |
-
-## 13. Exception Handling
-
-The project demonstrates DRF exception handling using:
-
-- ValidationError
-- NotFound
-- PermissionDenied
-- NotAuthenticated
-- AuthenticationFailed
-- ParseError
-- UnsupportedMediaType
-- Throttled
-- APIException
-
-It also includes a custom exception class that returns HTTP 409 Conflict.
-
-## 14. Important Concepts Covered
-
-- Django REST Framework introduction
-- Function-Based Views
-- Class-Based Views
-- APIView
-- `@api_view`
-- DRF Response
-- HTTP methods
-- Path parameters
-- Query parameters
-- Request body
-- Serializers
-- Serializer validation
-- Custom field validation
-- Email uniqueness validation
-- Partial updates
-- ListSerializer and bulk validation
-- CRUD operations
-- Search and filtering
-- Advanced filtering
-- Sorting
-- Pagination
-- Bulk create and delete
-- Employee statistics
-- Exception handling
-- Custom API exceptions
-- HTTP status codes
-- HEAD and OPTIONS methods
-- Redirect responses
-
-## 15. Important Note
-
-This is a learning project that uses an in-memory Python list and dictionaries instead of a database.
-
-Employee data is temporary. When the Django development server restarts, changes made to the in-memory data are lost.
-
-The purpose of this chapter is to understand Django REST Framework views, serializers, request handling, validation, and API development before moving to database-backed projects.
