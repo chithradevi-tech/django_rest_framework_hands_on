@@ -474,19 +474,7 @@ def employee_options(request):
     )
 
 
-# 22. TRACE METHOD
-@api_view(['TRACE'])
-def employee_trace(request):
-
-    return Response(
-        {
-            "message": "TRACE method received."
-        },
-        status=status.HTTP_200_OK
-    )
-
-
-# 23. EXCEPTION EXAMPLES
+# 22. EXCEPTION EXAMPLES
 @api_view(['GET'])
 def exception_examples(request):
 
@@ -525,7 +513,7 @@ def exception_examples(request):
     )
 
 
-# 24. CUSTOM EXCEPTION
+# 23. CUSTOM EXCEPTION
 class EmployeeConflict(APIException):
 
     status_code = status.HTTP_409_CONFLICT
@@ -543,7 +531,7 @@ def custom_exception_example(request):
     )
 
 
-# 25. REDIRECT STATUS CODES
+# 24. REDIRECT STATUS CODES
 @api_view(['GET'])
 def redirect_examples(request):
 
@@ -563,7 +551,7 @@ def redirect_examples(request):
     )
 
 
-# 26. HTTP STATUS CODE DEMONSTRATION
+# 25. HTTP STATUS CODE DEMONSTRATION
 @api_view(['GET'])
 def status_code_examples(request):
 
@@ -601,7 +589,7 @@ def status_code_examples(request):
     )
 
 
-# 27. SERVER ERROR DEMONSTRATION
+# 26. SERVER ERROR DEMONSTRATION
 @api_view(['GET'])
 def server_error_example(request):
 

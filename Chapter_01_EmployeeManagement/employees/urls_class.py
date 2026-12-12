@@ -14,8 +14,7 @@ from .class_views import (
     EmployeeBulkDeleteAPIView,
     EmployeeExceptionAPIView,
     EmployeeCustomExceptionAPIView,
-    EmployeeHeadAPIView,
-    EmployeeTraceAPIView
+    EmployeeHeadAPIView
 )
 
 
@@ -95,11 +94,6 @@ urlpatterns = [
     path(
         'employees/head/',
         EmployeeHeadAPIView.as_view()
-    ),
-
-    path(
-        'employees/trace/',
-        EmployeeTraceAPIView.as_view()
     ),
 
 ]

@@ -57,7 +57,6 @@ urlpatterns = [
 
     path('employees/options/', views.employee_options),
 
-    path('employees/trace/', views.employee_trace),
 
     # Exceptions
 

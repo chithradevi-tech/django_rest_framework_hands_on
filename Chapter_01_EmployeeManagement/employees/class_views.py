@@ -513,15 +513,3 @@ class EmployeeHeadAPIView(APIView):
         )
 
 
-# =========================================
-# 15. TRACE
-# =========================================
-
-class EmployeeTraceAPIView(APIView):
-
-    def trace(self, request):
-
-        return Response(
-            {"message": "TRACE received."},
-            status=status.HTTP_200_OK
-        )
