@@ -443,7 +443,6 @@ Prefix:
 | 19 | HEAD | `/api/cbv/employees/` | Header-only response |
 | 20 | OPTIONS | `/api/cbv/employees/` | Supported methods |
 
-**Important:** These are the planned testing paths based on the earlier project outline. Confirm every route against the actual `employees/urls.py` and `employees/urls_class.py` before using them. A route must exist in the URL configuration and have a matching view implementation. Do not assume an endpoint exists just because it appears in this table.
 
 ---
 
