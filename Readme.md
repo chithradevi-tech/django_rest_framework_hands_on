@@ -179,7 +179,7 @@ employees = [
         "department": "IT",
         "city": "Chennai",
         "salary": 45000,
-        "email": "arun@gmail.com"
+        "email": "arun@g.com"
     },
     {
         "id": 2,
@@ -188,7 +188,7 @@ employees = [
         "department": "HR",
         "city": "Bangalore",
         "salary": 55000,
-        "email": "priya@gmail.com"
+        "email": "priya@g.com"
     }
 ]
 ```
@@ -413,7 +413,7 @@ In Postman, select:
     "department": "IT",
     "city": "Chennai",
     "salary": 50000,
-    "email": "kumar@gmail.com"
+    "email": "kumar@g.com"
 }
 ```
 
@@ -426,7 +426,7 @@ In Postman, select:
     "department": "IT",
     "city": "Bangalore",
     "salary": 60000,
-    "email": "kumar@gmail.com"
+    "email": "kumar@g.com"
 }
 ```
 
@@ -448,7 +448,7 @@ In Postman, select:
         "department": "IT",
         "city": "Chennai",
         "salary": 40000,
-        "email": "ravi@gmail.com"
+        "email": "ravi@g.com"
     },
     {
         "name": "Meena",
@@ -456,7 +456,7 @@ In Postman, select:
         "department": "HR",
         "city": "Bangalore",
         "salary": 55000,
-        "email": "meena@gmail.com"
+        "email": "meena@g.com"
     }
 ]
 ```
