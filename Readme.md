@@ -212,34 +212,6 @@ def employee_list(request):
     return Response(employees)
 ```
 
-### FBV Topics
-
-- GET all employees
-- GET employee by ID
-- POST employee creation
-- PUT full update
-- PATCH partial update
-- DELETE employee
-- Multiple path parameters
-- Multiple query parameters
-- Search
-- Filtering
-- Sorting
-- Pagination
-- Combined filtering, sorting and pagination
-- Statistics
-- Bulk creation
-- Bulk deletion
-- Employee existence checking
-- Manual validation
-- Exception handling
-- Custom exceptions
-- HTTP status codes
-- HEAD
-- OPTIONS
-- TRACE demonstration
-- Redirect responses
-
 ---
 
 ## 8. Class-Based Views (CBV)
@@ -259,29 +231,6 @@ class EmployeeListView(APIView):
     def get(self, request):
         return Response(employees)
 ```
-
-### CBV Topics
-
-- APIView
-- GET
-- POST
-- PUT
-- PATCH
-- DELETE
-- Multiple path parameters
-- Multiple query parameters
-- Search
-- Filtering
-- Sorting
-- Pagination
-- Combined search
-- Statistics
-- Bulk operations
-- Manual validation
-- Exception handling
-- Custom exceptions
-- HTTP status codes
-- HEAD and TRACE demonstrations
 
 ---
 
