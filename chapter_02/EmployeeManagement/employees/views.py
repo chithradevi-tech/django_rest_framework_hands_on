@@ -1,166 +1,553 @@
 
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from rest_framework.views import APIView
 from rest_framework import status
-from .data_store import employees
+
+from .models import Employee, Department, Skill
+
+from .serializers import (
+    EmployeeSerializer,
+    EmployeeModelSerializer,
+    EmployeeNestedSerializer,
+    AllFieldsSerializer,
+    AdvancedFieldsSerializer,
+    EmployeeRelationshipSerializer,
+    DepartmentSerializer,
+    SkillSerializer,
+    EmployeeProfileSerializer
+)
 
 
-@api_view(['GET'])
+# =====================================================
+# PART 1: FUNCTION-BASED VIEWS (NORMAL SERIALIZER)
+# =====================================================
+
+
+# -----------------------------------------------------
+# 1. EMPLOYEE LIST - GET
+# 2. EMPLOYEE CREATE - POST
+# -----------------------------------------------------
+
+@api_view(["GET", "POST"])
 def employee_list(request):
 
-    return Response(
-        employees,
-        status=status.HTTP_200_OK
-    )
+    if request.method == "GET":
 
+        employees = Employee.objects.all()
 
-@api_view(['GET'])
-def employee_detail(request, employee_id):
+        serializer = EmployeeSerializer(
+            employees,
+            many=True
+        )
 
-    for employee in employees:
+        return Response(serializer.data)
 
-        if employee['id'] == employee_id:
+    elif request.method == "POST":
+
+        serializer = EmployeeSerializer(
+            data=request.data
+        )
+
+        if serializer.is_valid():
+
+            serializer.save()
 
             return Response(
-                employee,
-                status=status.HTTP_200_OK
+                serializer.data,
+                status=status.HTTP_201_CREATED
             )
 
-    return Response(
-        {"error": "Employee not found"},
-        status=status.HTTP_404_NOT_FOUND
-    )
-
-
-@api_view(['POST'])
-def employee_create(request):
-
-    name = request.data.get('name')
-    age = request.data.get('age')
-    department = request.data.get('department')
-
-    if not name:
-
         return Response(
-            {"error": "Name is required"},
+            serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    if age is None:
 
-        return Response(
-            {"error": "Age is required"},
-            status=status.HTTP_400_BAD_REQUEST
-        )
+# -----------------------------------------------------
+# 3. EMPLOYEE DETAIL - GET
+# 4. EMPLOYEE UPDATE - PUT
+# 5. EMPLOYEE PARTIAL UPDATE - PATCH
+# 6. EMPLOYEE DELETE - DELETE
+# -----------------------------------------------------
+
+@api_view(["GET", "PUT", "PATCH", "DELETE"])
+def employee_detail(request, pk):
 
     try:
-        age = int(age)
-    except (ValueError, TypeError):
+
+        employee = Employee.objects.get(pk=pk)
+
+    except Employee.DoesNotExist:
 
         return Response(
-            {"error": "Age must be a number"},
+            {"error": "Employee not found"},
+            status=status.HTTP_404_NOT_FOUND
+        )
+
+    # GET
+    if request.method == "GET":
+
+        serializer = EmployeeSerializer(employee)
+
+        return Response(serializer.data)
+
+    # PUT
+    elif request.method == "PUT":
+
+        serializer = EmployeeSerializer(
+            employee,
+            data=request.data
+        )
+
+        if serializer.is_valid():
+
+            serializer.save()
+
+            return Response(serializer.data)
+
+        return Response(
+            serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    if age <= 0:
+    # PATCH
+    elif request.method == "PATCH":
+
+        serializer = EmployeeSerializer(
+            employee,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+
+            serializer.save()
+
+            return Response(serializer.data)
 
         return Response(
-            {"error": "Age must be greater than zero"},
+            serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
         )
 
-    if not department:
+    # DELETE
+    elif request.method == "DELETE":
+
+        employee.delete()
 
         return Response(
-            {"error": "Department is required"},
-            status=status.HTTP_400_BAD_REQUEST
+            {
+                "message": "Employee deleted successfully"
+            },
+            status=status.HTTP_200_OK
         )
 
-    new_employee = {
 
-        "id": max(
-            [employee['id'] for employee in employees],
-            default=0
-        ) + 1,
-
-        "name": name,
-        "age": age,
-        "department": department
-
-    }
-
-    employees.append(new_employee)
-
-    return Response(
-        new_employee,
-        status=status.HTTP_201_CREATED
-    )
+# =====================================================
+# PART 2: CLASS-BASED VIEWS (MODELSERIALIZER)
+# =====================================================
 
 
-@api_view(['PUT'])
-def employee_update(request, employee_id):
+# -----------------------------------------------------
+# 7. EMPLOYEE LIST - GET
+# 8. EMPLOYEE CREATE - POST
+# -----------------------------------------------------
 
-    for employee in employees:
+class EmployeeListAPIView(APIView):
 
-        if employee['id'] == employee_id:
+    def get(self, request):
 
-            name = request.data.get('name')
-            age = request.data.get('age')
-            department = request.data.get('department')
+        employees = Employee.objects.all()
 
-            if not name or not department or age is None:
+        serializer = EmployeeModelSerializer(
+            employees,
+            many=True
+        )
 
-                return Response(
-                    {"error": "All fields are required"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+        return Response(serializer.data)
 
-            try:
-                age = int(age)
-            except (ValueError, TypeError):
+    def post(self, request):
 
-                return Response(
-                    {"error": "Age must be a number"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
+        serializer = EmployeeModelSerializer(
+            data=request.data
+        )
 
-            if age <= 0:
+        if serializer.is_valid():
 
-                return Response(
-                    {"error": "Age must be greater than zero"},
-                    status=status.HTTP_400_BAD_REQUEST
-                )
-
-            employee['name'] = name
-            employee['age'] = age
-            employee['department'] = department
+            serializer.save()
 
             return Response(
-                employee,
-                status=status.HTTP_200_OK
+                serializer.data,
+                status=status.HTTP_201_CREATED
             )
 
-    return Response(
-        {"error": "Employee not found"},
-        status=status.HTTP_404_NOT_FOUND
-    )
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
 
 
-@api_view(['DELETE'])
-def employee_delete(request, employee_id):
+# -----------------------------------------------------
+# 9. EMPLOYEE DETAIL - GET
+# 10. EMPLOYEE UPDATE - PUT
+# 11. EMPLOYEE PARTIAL UPDATE - PATCH
+# 12. EMPLOYEE DELETE - DELETE
+# -----------------------------------------------------
 
-    for employee in employees:
+class EmployeeDetailAPIView(APIView):
 
-        if employee['id'] == employee_id:
+    def get_object(self, pk):
 
-            employees.remove(employee)
+        try:
+
+            return Employee.objects.get(pk=pk)
+
+        except Employee.DoesNotExist:
+
+            return None
+
+    # GET
+    def get(self, request, pk):
+
+        employee = self.get_object(pk)
+
+        if employee is None:
 
             return Response(
-                {"message": "Employee deleted successfully"},
-                status=status.HTTP_200_OK
+                {"error": "Employee not found"},
+                status=status.HTTP_404_NOT_FOUND
             )
 
-    return Response(
-        {"error": "Employee not found"},
-        status=status.HTTP_404_NOT_FOUND
+        serializer = EmployeeModelSerializer(employee)
+
+        return Response(serializer.data)
+
+    # PUT
+    def put(self, request, pk):
+
+        employee = self.get_object(pk)
+
+        if employee is None:
+
+            return Response(
+                {"error": "Employee not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = EmployeeModelSerializer(
+            employee,
+            data=request.data
+        )
+
+        if serializer.is_valid():
+
+            serializer.save()
+
+            return Response(serializer.data)
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # PATCH
+    def patch(self, request, pk):
+
+        employee = self.get_object(pk)
+
+        if employee is None:
+
+            return Response(
+                {"error": "Employee not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        serializer = EmployeeModelSerializer(
+            employee,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+
+            serializer.save()
+
+            return Response(serializer.data)
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+    # DELETE
+    def delete(self, request, pk):
+
+        employee = self.get_object(pk)
+
+        if employee is None:
+
+            return Response(
+                {"error": "Employee not found"},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        employee.delete()
+
+        return Response(
+            {
+                "message": "Employee deleted successfully"
+            },
+            status=status.HTTP_200_OK
+        )
+
+
+# =====================================================
+# PART 3: NESTED SERIALIZER APIs
+# =====================================================
+
+
+# -----------------------------------------------------
+# 13. NESTED EMPLOYEE LIST - FBV
+# -----------------------------------------------------
+
+@api_view(["GET"])
+def employee_nested_list(request):
+
+    employees = Employee.objects.select_related(
+        "department",
+        "profile"
+    ).prefetch_related("skills")
+
+    serializer = EmployeeNestedSerializer(
+        employees,
+        many=True
     )
+
+    return Response(serializer.data)
+
+
+# -----------------------------------------------------
+# 14. NESTED EMPLOYEE LIST - CBV
+# -----------------------------------------------------
+
+class EmployeeNestedAPIView(APIView):
+
+    def get(self, request):
+
+        employees = Employee.objects.select_related(
+            "department",
+            "profile"
+        ).prefetch_related("skills")
+
+        serializer = EmployeeNestedSerializer(
+            employees,
+            many=True
+        )
+
+        return Response(serializer.data)
+
+
+# =====================================================
+# PART 4: ALL SERIALIZER FIELD EXAMPLES
+# =====================================================
+
+
+# -----------------------------------------------------
+# 15. TEST ALL SERIALIZER FIELDS
+# -----------------------------------------------------
+
+@api_view(["POST"])
+def serializer_fields_demo(request):
+
+    serializer = AllFieldsSerializer(
+        data=request.data
+    )
+
+    if serializer.is_valid():
+
+        return Response(
+            {
+                "message": "All fields are valid",
+                "validated_data": serializer.validated_data,
+                "serialized_data": serializer.data
+            },
+            status=status.HTTP_200_OK
+        )
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
+    )
+
+
+# =====================================================
+# PART 5: ADVANCED SERIALIZER FIELD EXAMPLES
+# =====================================================
+
+
+# -----------------------------------------------------
+# 16. TEST ADVANCED FIELDS
+# -----------------------------------------------------
+
+@api_view(["POST"])
+def advanced_fields_demo(request):
+
+    serializer = AdvancedFieldsSerializer(
+        data=request.data
+    )
+
+    if serializer.is_valid():
+
+        return Response(
+            {
+                "message": "Advanced fields validated",
+                "validated_data": serializer.validated_data
+            },
+            status=status.HTTP_200_OK
+        )
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
+    )
+
+
+# =====================================================
+# PART 6: RELATIONSHIP SERIALIZER
+# =====================================================
+
+
+# -----------------------------------------------------
+# 17. EMPLOYEE RELATIONSHIP LIST
+# -----------------------------------------------------
+
+@api_view(["GET"])
+def employee_relationship_list(request):
+
+    employees = Employee.objects.select_related(
+        "department"
+    )
+
+    serializer = EmployeeRelationshipSerializer(
+        employees,
+        many=True
+    )
+
+    return Response(serializer.data)
+
+
+# -----------------------------------------------------
+# 18. CREATE EMPLOYEE USING RELATIONSHIP SERIALIZER
+# -----------------------------------------------------
+
+@api_view(["POST"])
+def employee_relationship_create(request):
+
+    serializer = EmployeeRelationshipSerializer(
+        data=request.data
+    )
+
+    if serializer.is_valid():
+
+        serializer.save()
+
+        return Response(
+            serializer.data,
+            status=status.HTTP_201_CREATED
+        )
+
+    return Response(
+        serializer.errors,
+        status=status.HTTP_400_BAD_REQUEST
+    )
+
+
+# =====================================================
+# PART 7: DEPARTMENT APIs
+# =====================================================
+
+
+# -----------------------------------------------------
+# 19. DEPARTMENT LIST - GET
+# 20. DEPARTMENT CREATE - POST
+# -----------------------------------------------------
+
+@api_view(["GET", "POST"])
+def department_list(request):
+
+    if request.method == "GET":
+
+        departments = Department.objects.all()
+
+        serializer = DepartmentSerializer(
+            departments,
+            many=True
+        )
+
+        return Response(serializer.data)
+
+    elif request.method == "POST":
+
+        serializer = DepartmentSerializer(
+            data=request.data
+        )
+
+        if serializer.is_valid():
+
+            serializer.save()
+
+            return Response(
+                serializer.data,
+                status=status.HTTP_201_CREATED
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
+
+
+# =====================================================
+# PART 8: SKILL APIs
+# =====================================================
+
+
+# -----------------------------------------------------
+# 21. SKILL LIST - GET
+# 22. SKILL CREATE - POST
+# -----------------------------------------------------
+
+@api_view(["GET", "POST"])
+def skill_list(request):
+
+    if request.method == "GET":
+
+        skills = Skill.objects.all()
+
+        serializer = SkillSerializer(
+            skills,
+            many=True
+        )
+
+        return Response(serializer.data)
+
+    elif request.method == "POST":
+
+        serializer = SkillSerializer(
+            data=request.data
+        )
+
+        if serializer.is_valid():
+
+            serializer.save()
+
+            return Response(
+                serializer.data,
+                status=status.HTTP_201_CREATED
+            )
+
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST
+        )
