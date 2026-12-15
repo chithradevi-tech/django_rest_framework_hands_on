@@ -1,4 +1,2 @@
 Django
 djangorestframework
-Pillow
-PyMySQL

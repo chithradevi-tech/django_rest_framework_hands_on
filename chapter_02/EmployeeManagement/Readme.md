@@ -1,137 +1,128 @@
-# Chapter 02 – Employee Management API using Django REST Framework
+# Chapter 02 – DRF Serializers
 
 ## Overview
 
-This project demonstrates how to build an Employee Management REST API using Django REST Framework (DRF).
+Employee Management REST API using Django REST Framework `serializers.Serializer`.
 
-It covers serializers, ModelSerializer, field validation, nested serializers, relationship serializers, and both Function-Based Views (FBV) and Class-Based Views (CBV).
-
-## Concepts Covered
-
-1. Django REST Framework Serializers
-2. Serializer vs ModelSerializer
-3. Field-level validation
-4. Object-level validation
-5. Custom validators
-6. Create and Update methods
-7. Read-only and Write-only fields
-8. Default field values
-9. Different serializer field types
-10. FileField and ImageField
-11. SerializerMethodField
-12. Nested serializers
-13. ForeignKey relationships
-14. OneToOne relationships
-15. ManyToMany relationships
-16. Function-Based Views (FBV)
-17. Class-Based Views (CBV)
-18. GET, POST, PUT, PATCH and DELETE methods
-19. API response and status codes
-
-## Project Structure
-
-```text
-Chapter_02_EmployeeManagement/
-│
-├── config/
-│   ├── settings.py
-│   └── urls.py
-│
-├── employees/
-│   ├── migrations/
-│   ├── models.py
-│   ├── validators.py
-│   ├── serializers.py
-│   ├── views.py
-│   ├── urls.py
-│   └── admin.py
-│
-├── manage.py
-└── requirements.txt
-```
+- No Django Models or ModelSerializer.
+- No database.
+- Data stored temporarily using Python lists and dictionaries.
 
 ## Installation
 
-### 1. Install Dependencies
-
 ```bash
 python -m pip install -r requirements.txt
-```
-
-### 2. Apply Migrations
-
-```bash
-python manage.py makemigrations
-python manage.py migrate
-```
-
-### 3. Create Superuser
-
-```bash
-python manage.py createsuperuser
-```
-
-### 4. Run Development Server
-
-```bash
 python manage.py runserver
 ```
 
-## API Testing URLs
-
-Base URL:
+## Base URL
 
 ```text
 http://127.0.0.1:8000/api/
 ```
 
+## API Testing URLs
+
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/fbv/employees/` | List employees |
-| POST | `/fbv/employees/` | Create employee |
-| GET | `/fbv/employees/1/` | Retrieve employee |
-| PUT | `/fbv/employees/1/` | Update employee |
-| PATCH | `/fbv/employees/1/` | Partially update employee |
-| DELETE | `/fbv/employees/1/` | Delete employee |
-| GET | `/cbv/employees/` | List employees using CBV |
-| POST | `/cbv/employees/` | Create employee using CBV |
-| GET | `/cbv/employees/1/` | Retrieve employee using CBV |
-| PUT | `/cbv/employees/1/` | Update employee using CBV |
-| PATCH | `/cbv/employees/1/` | Partially update employee using CBV |
-| DELETE | `/cbv/employees/1/` | Delete employee using CBV |
-| GET | `/fbv/employees/nested/` | Nested employee data using FBV |
-| GET | `/cbv/employees/nested/` | Nested employee data using CBV |
-| POST | `/serializer-fields/` | Test serializer field types |
-| POST | `/advanced-fields/` | Test advanced serializer fields |
-| GET | `/employees/relationships/` | Employee relationship data |
-| POST | `/employees/relationships/create/` | Create employee with relationships |
-| GET | `/departments/` | List departments |
-| POST | `/departments/` | Create department |
-| GET | `/skills/` | List skills |
-| POST | `/skills/` | Create skill |
+| GET, POST | `/fbv/employees/` | Employee list and create |
+| GET, PUT, PATCH, DELETE | `/fbv/employees/1/` | Employee detail |
+| GET, POST | `/cbv/employees/` | Employee list and create |
+| GET, PUT, PATCH, DELETE | `/cbv/employees/1/` | Employee detail |
+| GET | `/fbv/employees/nested/` | Nested employee data |
+| GET | `/cbv/employees/nested/` | Nested employee data |
+| GET | `/employees/method-field/` | SerializerMethodField |
+| POST | `/serializer-fields/` | Serializer fields |
+| POST | `/advanced-fields/` | Advanced fields |
+| GET, POST | `/departments/` | Department APIs |
+| GET, POST | `/skills/` | Skill APIs |
 
-Replace `1` with the required employee ID.
+## Testing Data
 
-## Django Admin
+### 1. Create Employee
 
-```text
-http://127.0.0.1:8000/admin/
+**POST** `/fbv/employees/`
+
+```json
+{
+    "name": "Arun Kumar",
+    "email": "arun@gmail.com",
+    "phone": "9876543210",
+    "age": 25,
+    "salary": "45000.00",
+    "gender": "Male",
+    "joining_date": "2026-12-15",
+    "is_active": true,
+    "department_id": 1,
+    "skill_ids": [1, 2, 3]
+}
 ```
 
-## Testing Tools
+### 2. Create Another Employee
 
-- Postman
-- Django REST Framework Browsable API
-- Browser (for GET requests)
+**POST** `/fbv/employees/`
 
-## Technologies Used
+```json
+{
+    "name": "Priya Sharma",
+    "email": "priya@gmail.com",
+    "phone": "9876543211",
+    "age": 28,
+    "salary": "65000.00",
+    "gender": "Female",
+    "joining_date": "2026-11-10",
+    "is_active": true,
+    "department_id": 2,
+    "skill_ids": [2, 4]
+}
+```
 
-- Python
-- Django
-- Django REST Framework
-- SQLite
-- Pillow
+### 3. Update Employee
 
-## Learning Objective
+**PUT** `/fbv/employees/1/`
 
-By completing this project, you will understand how to use DRF serializers to validate, convert, create, update, and represent data in REST APIs using both FBV and CBV approaches.
+```json
+{
+    "name": "Arun Kumar",
+    "email": "arun@gmail.com",
+    "phone": "9999999999",
+    "age": 26,
+    "salary": "50000.00",
+    "gender": "Male",
+    "joining_date": "2026-12-15",
+    "is_active": true,
+    "department_id": 1,
+    "skill_ids": [1, 3]
+}
+```
+
+### 4. Partial Update
+
+**PATCH** `/fbv/employees/1/`
+
+```json
+{
+    "salary": "55000.00",
+    "is_active": false
+}
+```
+
+### 5. Validation Testing
+
+Try these invalid values:
+
+| Field | Invalid Value |
+|---|---|
+| name | `"AB"` |
+| email | `"wrong-email"` |
+| age | `15` |
+| age | `65` |
+| salary | `-1000` |
+| salary | `500` |
+| gender | `"Unknown"` |
+| department_id | `99` |
+| skill_ids | `[99]` |
+
+## Important Note
+
+Data is stored in Python memory. Newly created employees, departments, and skills will be lost when the server restarts.

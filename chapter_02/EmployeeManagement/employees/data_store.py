@@ -1,24 +1,29 @@
-employees = [
+employees = []
 
+departments = [
     {
         "id": 1,
-        "name": "Arun",
-        "age": 25,
-        "department": "IT"
+        "name": "IT",
+        "description": "Information Technology"
     },
-
     {
         "id": 2,
-        "name": "Priya",
-        "age": 26,
-        "department": "HR"
+        "name": "HR",
+        "description": "Human Resources"
     },
-
     {
         "id": 3,
-        "name": "Kumar",
-        "age": 28,
-        "department": "Finance"
+        "name": "Finance",
+        "description": "Finance Department"
     }
-
 ]
+
+skills = [
+    {"id": 1, "name": "Python"},
+    {"id": 2, "name": "React"},
+    {"id": 3, "name": "Django"},
+    {"id": 4, "name": "JavaScript"},
+    {"id": 5, "name": "SQL"}
+]
+
+next_employee_id = 1

@@ -1,27 +1,56 @@
-
 from rest_framework import serializers
 
-from .models import (
-    Employee,
-    Department,
-    Skill,
-    EmployeeProfile
+from .data_store import (
+    employees,
+    departments,
+    skills
 )
 
 from .validators import (
+    validate_employee_name,
     validate_employee_age,
-    validate_employee_salary,
-    validate_employee_name
+    validate_employee_salary
 )
 
 
-# =====================================================
-# PART 1: NORMAL SERIALIZER
-# =====================================================
+# =========================================
+# 1. DEPARTMENT SERIALIZER
+# =========================================
+
+class DepartmentSerializer(serializers.Serializer):
+
+    id = serializers.IntegerField(read_only=True)
+
+    name = serializers.CharField(
+        max_length=100,
+        validators=[validate_employee_name]
+    )
+
+    description = serializers.CharField(
+        required=False,
+        allow_blank=True
+    )
+
+
+# =========================================
+# 2. SKILL SERIALIZER
+# =========================================
+
+class SkillSerializer(serializers.Serializer):
+
+    id = serializers.IntegerField(read_only=True)
+
+    name = serializers.CharField(max_length=100)
+
+
+# =========================================
+# 3. EMPLOYEE SERIALIZER
+# =========================================
 
 class EmployeeSerializer(serializers.Serializer):
 
-    # String fields
+    id = serializers.IntegerField(read_only=True)
+
     name = serializers.CharField(
         max_length=100,
         validators=[validate_employee_name]
@@ -35,7 +64,6 @@ class EmployeeSerializer(serializers.Serializer):
         allow_blank=True
     )
 
-    # Numeric fields
     age = serializers.IntegerField(
         validators=[validate_employee_age]
     )
@@ -46,346 +74,324 @@ class EmployeeSerializer(serializers.Serializer):
         validators=[validate_employee_salary]
     )
 
-    # Choice field
     gender = serializers.ChoiceField(
         choices=["Male", "Female", "Other"]
     )
 
-    # Date field
     joining_date = serializers.DateField()
 
-    # Boolean field
-    is_active = serializers.BooleanField(
-        default=True
+    is_active = serializers.BooleanField(default=True)
+
+    department_id = serializers.IntegerField(write_only=True)
+
+    skill_ids = serializers.ListField(
+        child=serializers.IntegerField(),
+        required=False,
+        write_only=True
     )
 
-    # Relationship field
-    department = serializers.PrimaryKeyRelatedField(
-        queryset=Department.objects.all()
-    )
+    created_at = serializers.DateTimeField(read_only=True)
 
-    # Field-level validation
+    # -------------------------------------
+    # FIELD LEVEL VALIDATION
+    # -------------------------------------
+
     def validate_email(self, value):
 
-        if Employee.objects.filter(email=value).exists():
-            raise serializers.ValidationError(
-                "Email already exists."
-            )
+        current_id = None
 
-        return value
+        if self.instance:
+            current_id = self.instance["id"]
 
-    # Object-level validation
+        for employee in employees:
+
+            if (
+                employee["email"].lower() == value.lower()
+                and employee["id"] != current_id
+            ):
+                raise serializers.ValidationError(
+                    "Email already exists."
+                )
+
+        return value.lower()
+
+    # -------------------------------------
+    # OBJECT LEVEL VALIDATION
+    # -------------------------------------
+
     def validate(self, attrs):
 
-        if attrs["salary"] < 1000:
+        age = attrs.get(
+            "age",
+            self.instance["age"] if self.instance else None
+        )
+
+        salary = attrs.get(
+            "salary",
+            self.instance["salary"] if self.instance else None
+        )
+
+        if age is not None and age < 18:
             raise serializers.ValidationError(
-                "Salary must be at least 1000."
+                {"age": "Employee must be at least 18 years old."}
+            )
+
+        if salary is not None and salary < 1000:
+            raise serializers.ValidationError(
+                {"salary": "Salary must be at least 1000."}
+            )
+
+        department_id = attrs.get(
+            "department_id",
+            self.instance["department"]["id"] if self.instance else None
+        )
+
+        if department_id is not None:
+
+            department = next(
+                (
+                    item for item in departments
+                    if item["id"] == department_id
+                ),
+                None
+            )
+
+            if department is None:
+                raise serializers.ValidationError(
+                    {"department_id": "Invalid department ID."}
+                )
+
+        skill_ids = attrs.get(
+            "skill_ids",
+            (
+                [skill["id"] for skill in self.instance["skills"]]
+                if self.instance else []
+            )
+        )
+
+        valid_skill_ids = {skill["id"] for skill in skills}
+
+        invalid_ids = [
+            skill_id for skill_id in skill_ids
+            if skill_id not in valid_skill_ids
+        ]
+
+        if invalid_ids:
+            raise serializers.ValidationError(
+                {"skill_ids": f"Invalid skill IDs: {invalid_ids}"}
             )
 
         return attrs
 
-    # Create employee
+    # -------------------------------------
+    # CREATE METHOD
+    # -------------------------------------
+
     def create(self, validated_data):
 
-        return Employee.objects.create(**validated_data)
+        from . import data_store
 
-    # Update employee
+        department_id = validated_data.pop("department_id")
+
+        skill_ids = validated_data.pop("skill_ids", [])
+
+        department = next(
+            item for item in departments
+            if item["id"] == department_id
+        )
+
+        selected_skills = [
+            item for item in skills
+            if item["id"] in skill_ids
+        ]
+
+        employee = {
+            "id": data_store.next_employee_id,
+            **validated_data,
+            "department": department,
+            "skills": selected_skills,
+            "created_at": "2026-12-15"
+        }
+
+        employees.append(employee)
+
+        data_store.next_employee_id += 1
+
+        return employee
+
+    # -------------------------------------
+    # UPDATE METHOD
+    # -------------------------------------
+
     def update(self, instance, validated_data):
 
-        for field, value in validated_data.items():
-            setattr(instance, field, value)
+        department_id = validated_data.pop(
+            "department_id",
+            instance["department"]["id"]
+        )
 
-        instance.save()
+        skill_ids = validated_data.pop(
+            "skill_ids",
+            [skill["id"] for skill in instance["skills"]]
+        )
+
+        department = next(
+            item for item in departments
+            if item["id"] == department_id
+        )
+
+        selected_skills = [
+            item for item in skills
+            if item["id"] in skill_ids
+        ]
+
+        instance.update(validated_data)
+
+        instance["department"] = department
+
+        instance["skills"] = selected_skills
 
         return instance
 
 
-# =====================================================
-# PART 2: MODEL SERIALIZER
-# =====================================================
+# =========================================
+# 4. NESTED EMPLOYEE SERIALIZER
+# =========================================
 
-class EmployeeModelSerializer(serializers.ModelSerializer):
+class EmployeeNestedSerializer(serializers.Serializer):
 
-    # Custom field
-    name = serializers.CharField(
-        max_length=100,
-        validators=[validate_employee_name]
-    )
+    id = serializers.IntegerField(read_only=True)
 
-    age = serializers.IntegerField(
-        validators=[validate_employee_age]
-    )
-
-    salary = serializers.DecimalField(
-        max_digits=10,
-        decimal_places=2,
-        validators=[validate_employee_salary]
-    )
-
-    # Read-only field
-    department_name = serializers.CharField(
-        source="department.name",
-        read_only=True
-    )
-
-    class Meta:
-
-        model = Employee
-
-        fields = "__all__"
-
-        read_only_fields = [
-            "created_at",
-            "updated_at"
-        ]
-
-    # Field-level validation
-    def validate_email(self, value):
-
-        queryset = Employee.objects.filter(email=value)
-
-        if self.instance:
-            queryset = queryset.exclude(
-                pk=self.instance.pk
-            )
-
-        if queryset.exists():
-            raise serializers.ValidationError(
-                "Email already exists."
-            )
-
-        return value
-
-    # Object-level validation
-    def validate(self, attrs):
-
-        salary = attrs.get(
-            "salary",
-            self.instance.salary if self.instance else None
-        )
-
-        if salary is not None and salary < 1000:
-            raise serializers.ValidationError(
-                "Salary must be at least 1000."
-            )
-
-        return attrs
-
-
-# =====================================================
-# PART 3: DEPARTMENT SERIALIZER
-# =====================================================
-
-class DepartmentSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = Department
-        fields = "__all__"
-
-
-# =====================================================
-# PART 4: SKILL SERIALIZER
-# =====================================================
-
-class SkillSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = Skill
-        fields = "__all__"
-
-
-# =====================================================
-# PART 5: EMPLOYEE PROFILE SERIALIZER
-# =====================================================
-
-class EmployeeProfileSerializer(serializers.ModelSerializer):
-
-    class Meta:
-        model = EmployeeProfile
-
-        fields = [
-            "address",
-            "city",
-            "state",
-            "pincode"
-        ]
-
-
-# =====================================================
-# PART 6: NESTED SERIALIZER
-# =====================================================
-
-class EmployeeNestedSerializer(serializers.ModelSerializer):
-
-    department = DepartmentSerializer(
-        read_only=True
-    )
-
-    skills = SkillSerializer(
-        many=True,
-        read_only=True
-    )
-
-    profile = EmployeeProfileSerializer(
-        read_only=True
-    )
-
-    class Meta:
-        model = Employee
-
-        fields = "__all__"
-
-
-# =====================================================
-# PART 7: ALL SERIALIZER FIELD EXAMPLES
-# =====================================================
-
-class AllFieldsSerializer(serializers.Serializer):
-
-    # String fields
-    name = serializers.CharField(max_length=100)
-
-    description = serializers.CharField(
-        required=False,
-        allow_blank=True
-    )
+    name = serializers.CharField()
 
     email = serializers.EmailField()
 
-    url = serializers.URLField()
-
-    slug = serializers.SlugField()
-
-    regex_code = serializers.RegexField(
-        regex=r"^[A-Z]{3}[0-9]{3}$"
-    )
-
-    # Numeric fields
     age = serializers.IntegerField()
-
-    rating = serializers.FloatField()
 
     salary = serializers.DecimalField(
         max_digits=10,
         decimal_places=2
     )
 
-    # Boolean
+    department = DepartmentSerializer(read_only=True)
+
+    skills = SkillSerializer(many=True, read_only=True)
+
     is_active = serializers.BooleanField()
 
-    # Date and time
+
+# =========================================
+# 5. SERIALIZER METHOD FIELD DEMO
+# =========================================
+
+class EmployeeMethodSerializer(serializers.Serializer):
+
+    id = serializers.IntegerField()
+
+    name = serializers.CharField()
+
+    email = serializers.EmailField()
+
+    full_name = serializers.SerializerMethodField()
+
+    salary_category = serializers.SerializerMethodField()
+
+    def get_full_name(self, obj):
+
+        return obj["name"].upper()
+
+    def get_salary_category(self, obj):
+
+        salary = float(obj["salary"])
+
+        if salary >= 50000:
+            return "High Salary"
+
+        return "Normal Salary"
+
+
+# =========================================
+# 6. ALL SERIALIZER FIELD TYPES DEMO
+# =========================================
+
+class AllFieldsSerializer(serializers.Serializer):
+
+    name = serializers.CharField(max_length=100)
+
+    email = serializers.EmailField()
+
+    website = serializers.URLField(required=False)
+
+    slug = serializers.SlugField(required=False)
+
+    age = serializers.IntegerField()
+
+    rating = serializers.FloatField(required=False)
+
+    salary = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2
+    )
+
+    is_active = serializers.BooleanField(default=True)
+
     joining_date = serializers.DateField()
 
-    created_at = serializers.DateTimeField()
+    joining_time = serializers.TimeField(required=False)
 
-    start_time = serializers.TimeField()
+    joining_datetime = serializers.DateTimeField(required=False)
 
-    duration = serializers.DurationField()
+    duration = serializers.DurationField(required=False)
 
-    # Choice fields
     gender = serializers.ChoiceField(
         choices=["Male", "Female", "Other"]
     )
 
     skills = serializers.MultipleChoiceField(
-        choices=["Python", "Django", "React", "SQL"]
+        choices=["Python", "React", "Django"],
+        required=False
     )
 
-    # Other fields
-    employee_uuid = serializers.UUIDField()
-
-    ip_address = serializers.IPAddressField()
-
-    # List field
-    marks = serializers.ListField(
-        child=serializers.IntegerField()
+    tags = serializers.ListField(
+        child=serializers.CharField(),
+        required=False
     )
 
-    # Dictionary field
-    address = serializers.DictField(
-        child=serializers.CharField()
+    details = serializers.DictField(
+        child=serializers.CharField(),
+        required=False
     )
 
-    # JSON field
-    extra_data = serializers.JSONField()
+    extra_data = serializers.JSONField(required=False)
 
-    # Read-only
+    password = serializers.CharField(write_only=True)
+
+    country = serializers.CharField(default="India")
+
     status = serializers.CharField(
-        read_only=True,
-        default="Submitted"
-    )
-
-    # Write-only
-    password = serializers.CharField(
-        write_only=True
-    )
-
-    # Default
-    country = serializers.CharField(
-        default="India"
-    )
-
-
-# =====================================================
-# PART 8: ADVANCED SERIALIZER FIELDS
-# =====================================================
-
-class AdvancedFieldsSerializer(serializers.Serializer):
-
-    document = serializers.FileField(
-        required=False
-    )
-
-    profile_image = serializers.ImageField(
-        required=False
-    )
-
-    employee_id = serializers.IntegerField(
+        default="Active",
         read_only=True
     )
 
-    secret_key = serializers.CharField(
-        write_only=True
-    )
+
+# =========================================
+# 7. ADVANCED SERIALIZER FIELDS
+# =========================================
+
+class AdvancedFieldsSerializer(serializers.Serializer):
+
+    document = serializers.FileField(required=False)
+
+    profile_image = serializers.ImageField(required=False)
+
+    employee_id = serializers.IntegerField(read_only=True)
+
+    secret_key = serializers.CharField(write_only=True)
+
+    name = serializers.CharField()
 
     full_name = serializers.SerializerMethodField()
 
     def get_full_name(self, obj):
 
-        return obj.name.upper()
-
-
-# =====================================================
-# PART 9: RELATIONSHIP FIELD EXAMPLES
-# =====================================================
-
-class EmployeeRelationshipSerializer(serializers.ModelSerializer):
-
-    department = serializers.PrimaryKeyRelatedField(
-        queryset=Department.objects.all()
-    )
-
-    department_name = serializers.StringRelatedField(
-        source="department",
-        read_only=True
-    )
-
-    department_by_name = serializers.SlugRelatedField(
-        source="department",
-        slug_field="name",
-        queryset=Department.objects.all(),
-        write_only=True,
-        required=False
-    )
-
-    class Meta:
-
-        model = Employee
-
-        fields = [
-            "id",
-            "name",
-            "department",
-            "department_name",
-            "department_by_name"
-        ]
+        return obj["name"].upper()

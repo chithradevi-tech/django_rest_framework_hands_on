@@ -1,15 +1,10 @@
-
 from django.urls import path
 
 from . import views
 
-
 urlpatterns = [
 
-    # =====================================
-    # FBV - NORMAL SERIALIZER
-    # =====================================
-
+    # FBV
     path(
         "fbv/employees/",
         views.employee_list
@@ -20,10 +15,7 @@ urlpatterns = [
         views.employee_detail
     ),
 
-    # =====================================
-    # CBV - MODEL SERIALIZER
-    # =====================================
-
+    # CBV
     path(
         "cbv/employees/",
         views.EmployeeListAPIView.as_view()
@@ -34,10 +26,7 @@ urlpatterns = [
         views.EmployeeDetailAPIView.as_view()
     ),
 
-    # =====================================
-    # NESTED SERIALIZERS
-    # =====================================
-
+    # Nested serializers
     path(
         "fbv/employees/nested/",
         views.employee_nested_list
@@ -48,50 +37,33 @@ urlpatterns = [
         views.EmployeeNestedAPIView.as_view()
     ),
 
-    # =====================================
-    # SERIALIZER FIELD EXAMPLES
-    # =====================================
+    # Serializer method field
+    path(
+        "employees/method-field/",
+        views.employee_method_list
+    ),
 
+    # Serializer fields
     path(
         "serializer-fields/",
         views.serializer_fields_demo
     ),
 
+    # Advanced fields
     path(
         "advanced-fields/",
         views.advanced_fields_demo
     ),
 
-    # =====================================
-    # RELATIONSHIP SERIALIZER
-    # =====================================
-
-    path(
-        "employees/relationships/",
-        views.employee_relationship_list
-    ),
-
-    path(
-        "employees/relationships/create/",
-        views.employee_relationship_create
-    ),
-
-    # =====================================
-    # DEPARTMENT
-    # =====================================
-
+    # Departments
     path(
         "departments/",
         views.department_list
     ),
 
-    # =====================================
-    # SKILLS
-    # =====================================
-
+    # Skills
     path(
         "skills/",
         views.skill_list
     ),
-
 ]
