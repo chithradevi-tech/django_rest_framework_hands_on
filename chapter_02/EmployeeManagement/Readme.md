@@ -46,7 +46,7 @@ http://127.0.0.1:8000/api/
 ```json
 {
     "name": "Arun Kumar",
-    "email": "arun@gmail.com",
+    "email": "arun@g.com",
     "phone": "9876543210",
     "age": 25,
     "salary": "45000.00",
@@ -65,7 +65,7 @@ http://127.0.0.1:8000/api/
 ```json
 {
     "name": "Priya Sharma",
-    "email": "priya@gmail.com",
+    "email": "priya@g.com",
     "phone": "9876543211",
     "age": 28,
     "salary": "65000.00",
@@ -84,7 +84,7 @@ http://127.0.0.1:8000/api/
 ```json
 {
     "name": "Arun Kumar",
-    "email": "arun@gmail.com",
+    "email": "arun@g.com",
     "phone": "9999999999",
     "age": 26,
     "salary": "50000.00",
