@@ -53,16 +53,16 @@ Base URL: `http://127.0.0.1:8000/`
 
 # Employee Management API – Testing Data
 
+# Employee Management API – Testing Data
+
 ## 1. Create Department
 
-**Method:** POST
+Create departments through Django Admin.
 
-**Endpoint:**
+**Admin URL:**
 ```text
-/api/fbv/employees/
+http://127.0.0.1:8000/admin/
 ```
-
-Create the department using Django Admin.
 
 Example:
 
@@ -75,7 +75,7 @@ Example:
 
 ## 2. Create Skills
 
-Create these skills using Django Admin.
+Create these skills through Django Admin.
 
 **Skill 1**
 ```json
@@ -98,7 +98,7 @@ Create these skills using Django Admin.
 }
 ```
 
-Assume the database contains:
+Assume the following database IDs:
 
 | Record | ID |
 |---|---:|
@@ -106,6 +106,8 @@ Assume the database contains:
 | Python | 1 |
 | React | 2 |
 | Django | 3 |
+
+---
 
 ## 3. Create Employee
 
@@ -133,7 +135,57 @@ http://127.0.0.1:8000/api/fbv/employees/
 }
 ```
 
+**Expected Response:**
+
+```json
+{
+    "id": 1,
+    "name": "John Smith",
+    "email": "john@example.com",
+    "phone": "9876543210",
+    "age": 25,
+    "salary": "45000.00",
+    "gender": "Male",
+    "joining_date": "2025-01-15",
+    "is_active": true,
+    "department": {
+        "id": 1,
+        "name": "IT",
+        "description": "Information Technology Department",
+        "created_at": "2026-12-19T10:00:00Z"
+    },
+    "skills": [
+        {
+            "id": 1,
+            "name": "Python"
+        },
+        {
+            "id": 2,
+            "name": "React"
+        },
+        {
+            "id": 3,
+            "name": "Django"
+        }
+    ],
+    "created_at": "2026-12-19T10:00:00Z",
+    "updated_at": "2026-12-19T10:00:00Z"
+}
+```
+
+*Note: The timestamps in the sample response are illustrative.*
+
+---
+
 ## 4. Create Another Employee
+
+**Method:** POST
+
+```text
+http://127.0.0.1:8000/api/fbv/employees/
+```
+
+**Request Body:**
 
 ```json
 {
@@ -150,6 +202,8 @@ http://127.0.0.1:8000/api/fbv/employees/
 }
 ```
 
+---
+
 ## 5. Get All Employees
 
 **Method:** GET
@@ -158,6 +212,8 @@ http://127.0.0.1:8000/api/fbv/employees/
 http://127.0.0.1:8000/api/fbv/employees/
 ```
 
+---
+
 ## 6. Get Employee By ID
 
 **Method:** GET
@@ -165,6 +221,8 @@ http://127.0.0.1:8000/api/fbv/employees/
 ```text
 http://127.0.0.1:8000/api/fbv/employees/1/
 ```
+
+---
 
 ## 7. Update Employee – PUT
 
@@ -191,6 +249,8 @@ http://127.0.0.1:8000/api/fbv/employees/1/
 }
 ```
 
+---
+
 ## 8. Partial Update Employee – PATCH
 
 **Method:** PATCH
@@ -208,6 +268,10 @@ http://127.0.0.1:8000/api/fbv/employees/1/
 }
 ```
 
+Only the supplied fields are updated. Existing skills remain unchanged when `skill_ids` is omitted.
+
+---
+
 ## 9. Delete Employee
 
 **Method:** DELETE
@@ -218,9 +282,9 @@ http://127.0.0.1:8000/api/fbv/employees/1/
 
 ---
 
-## 10. Validation Testing Data
+# Validation Testing
 
-### Invalid Name
+## 10. Invalid Name
 
 ```json
 {
@@ -229,11 +293,16 @@ http://127.0.0.1:8000/api/fbv/employees/1/
 ```
 
 Expected error:
-```text
-Name must contain at least 3 characters.
+
+```json
+{
+    "name": [
+        "Name must contain at least 3 characters."
+    ]
+}
 ```
 
-### Invalid Email
+## 11. Invalid Email
 
 ```json
 {
@@ -243,9 +312,9 @@ Name must contain at least 3 characters.
 
 Expected: Invalid email format.
 
-### Duplicate Email
+## 12. Duplicate Email
 
-Use an email address that already exists:
+Use an email address that already exists.
 
 ```json
 {
@@ -254,11 +323,16 @@ Use an email address that already exists:
 ```
 
 Expected error:
-```text
-Email already exists.
+
+```json
+{
+    "email": [
+        "Email already exists."
+    ]
+}
 ```
 
-### Invalid Age – Below 18
+## 13. Invalid Age – Below 18
 
 ```json
 {
@@ -267,11 +341,16 @@ Email already exists.
 ```
 
 Expected error:
-```text
-Employee must be at least 18 years old.
+
+```json
+{
+    "age": [
+        "Employee must be at least 18 years old."
+    ]
+}
 ```
 
-### Invalid Age – Above 60
+## 14. Invalid Age – Above 60
 
 ```json
 {
@@ -280,11 +359,16 @@ Employee must be at least 18 years old.
 ```
 
 Expected error:
-```text
-Employee age cannot exceed 60.
+
+```json
+{
+    "age": [
+        "Employee age cannot exceed 60."
+    ]
+}
 ```
 
-### Invalid Salary
+## 15. Invalid Salary
 
 ```json
 {
@@ -293,11 +377,16 @@ Employee age cannot exceed 60.
 ```
 
 Expected error:
-```text
-Salary must be at least 1000.
+
+```json
+{
+    "salary": [
+        "Salary must be at least 1000."
+    ]
+}
 ```
 
-### Invalid Gender
+## 16. Invalid Gender
 
 ```json
 {
@@ -307,7 +396,7 @@ Salary must be at least 1000.
 
 Expected: Select Male, Female, or Other.
 
-### Invalid Department ID
+## 17. Invalid Department ID
 
 ```json
 {
@@ -315,12 +404,9 @@ Expected: Select Male, Female, or Other.
 }
 ```
 
-Expected error:
-```text
-Invalid department ID.
-```
+Expected: Invalid primary key error because the department does not exist.
 
-### Invalid Skill IDs
+## 18. Invalid Skill IDs
 
 ```json
 {
@@ -328,18 +414,15 @@ Invalid department ID.
 }
 ```
 
-Expected error:
-```text
-Invalid skill IDs: [999]
-```
+Expected: Invalid primary key error because the skill does not exist.
 
 ---
 
-## 11. Testing Other View Types
+# Testing Different DRF View Types
 
-Use the same request bodies with the following endpoints.
+Use the same request bodies with these endpoints.
 
-| View Type | List/Create Endpoint |
+| View Type | Endpoint |
 |---|---|
 | Function-Based Views | `/api/fbv/employees/` |
 | Class-Based Views | `/api/cbv/employees/` |
@@ -350,4 +433,3 @@ Use the same request bodies with the following endpoints.
 | ModelViewSet | `/api/model-viewset/employees/` |
 | ReadOnlyModelViewSet | `/api/readonly-viewset/employees/` |
 
-**Note:** ReadOnlyModelViewSet supports only GET requests (list and retrieve). Use the other endpoints to test create, update, and delete operations.
