@@ -51,225 +51,303 @@ python manage.py runserver
 
 Base URL: `http://127.0.0.1:8000/`
 
-## API Testing URLs
+# Employee Management API – Testing Data
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET, POST | `/api/departments/` | Department |
-| GET, POST | `/api/skills/` | Skills |
-| GET, POST | `/api/fbv/employees/` | Employee FBV |
-| GET, PUT, PATCH, DELETE | `/api/fbv/employees/1/` | Employee FBV Detail |
-| GET, POST | `/api/cbv/employees/` | Employee CBV |
-| GET, PUT, PATCH, DELETE | `/api/cbv/employees/1/` | Employee CBV Detail |
-| GET | `/api/employees/search/?name=Arun` | Search |
-| GET | `/api/employees/sort/?sort_by=-salary` | Sorting |
-| GET | `/api/employees/pagination/?page=1&page_size=5` | Pagination |
-| GET, POST, PUT, DELETE | `/api/employees/1/profile/` | Employee Profile |
+## 1. Create Department
 
-## Important
+**Method:** POST
 
-- Chapter 03 uses Django Models and MySQL.
-- APIs are developed using Django REST Framework.
-- No serializers or ModelSerializer are used.
-- Employee records are permanently stored in MySQL.
-
-
-## Testing Records – Postman
-
-Base URL:
-
+**Endpoint:**
 ```text
-http://127.0.0.1:8000
+/api/fbv/employees/
 ```
 
-### 1. Create Department
+Create the department using Django Admin.
 
-**POST** `/api/departments/`
+Example:
 
 ```json
 {
     "name": "IT",
-    "description": "Information Technology"
+    "description": "Information Technology Department"
 }
 ```
 
-```json
-{
-    "name": "HR",
-    "description": "Human Resources"
-}
-```
+## 2. Create Skills
 
-### 2. Create Skills
+Create these skills using Django Admin.
 
-**POST** `/api/skills/`
-
+**Skill 1**
 ```json
 {
     "name": "Python"
 }
 ```
 
-```json
-{
-    "name": "Django"
-}
-```
-
+**Skill 2**
 ```json
 {
     "name": "React"
 }
 ```
 
-### 3. Create Employee – FBV
+**Skill 3**
+```json
+{
+    "name": "Django"
+}
+```
 
-**POST** `/api/fbv/employees/`
+Assume the database contains:
+
+| Record | ID |
+|---|---:|
+| IT Department | 1 |
+| Python | 1 |
+| React | 2 |
+| Django | 3 |
+
+## 3. Create Employee
+
+**Method:** POST
+
+**Endpoint:**
+```text
+http://127.0.0.1:8000/api/fbv/employees/
+```
+
+**Request Body:**
 
 ```json
 {
-    "name": "Arun Kumar",
-    "email": "arun@gmail.com",
+    "name": "John Smith",
+    "email": "john@example.com",
     "phone": "9876543210",
     "age": 25,
     "salary": "45000.00",
     "gender": "Male",
-    "joining_date": "2026-12-16",
+    "joining_date": "2025-01-15",
     "is_active": true,
     "department_id": 1,
     "skill_ids": [1, 2, 3]
 }
 ```
 
-### 4. Create Employee – CBV
-
-**POST** `/api/cbv/employees/`
+## 4. Create Another Employee
 
 ```json
 {
-    "name": "Priya",
-    "email": "priya@gmail.com",
+    "name": "Priya Sharma",
+    "email": "priya@example.com",
     "phone": "9876543211",
-    "age": 24,
-    "salary": "50000.00",
+    "age": 28,
+    "salary": "65000.00",
     "gender": "Female",
-    "joining_date": "2026-12-16",
+    "joining_date": "2024-06-10",
     "is_active": true,
-    "department_id": 2,
-    "skill_ids": [1, 2]
+    "department_id": 1,
+    "skill_ids": [1, 3]
 }
 ```
 
-### 5. Employee GET APIs
+## 5. Get All Employees
+
+**Method:** GET
 
 ```text
-GET /api/fbv/employees/
-GET /api/fbv/employees/1/
-GET /api/cbv/employees/
-GET /api/cbv/employees/1/
+http://127.0.0.1:8000/api/fbv/employees/
 ```
 
-### 6. Update Employee – PUT
+## 6. Get Employee By ID
 
-**PUT** `/api/fbv/employees/1/`
+**Method:** GET
+
+```text
+http://127.0.0.1:8000/api/fbv/employees/1/
+```
+
+## 7. Update Employee – PUT
+
+**Method:** PUT
+
+```text
+http://127.0.0.1:8000/api/fbv/employees/1/
+```
+
+**Request Body:**
 
 ```json
 {
-    "name": "Arun Kumar",
-    "email": "arun@gmail.com",
+    "name": "John Smith",
+    "email": "john@example.com",
     "phone": "9876543210",
     "age": 26,
     "salary": "55000.00",
     "gender": "Male",
-    "joining_date": "2026-12-16",
+    "joining_date": "2025-01-15",
     "is_active": true,
     "department_id": 1,
     "skill_ids": [1, 2]
 }
 ```
 
-### 7. Partial Update – PATCH
+## 8. Partial Update Employee – PATCH
 
-**PATCH** `/api/fbv/employees/1/`
+**Method:** PATCH
+
+```text
+http://127.0.0.1:8000/api/fbv/employees/1/
+```
+
+**Request Body:**
 
 ```json
 {
-    "salary": "60000.00",
+    "salary": "70000.00",
     "is_active": false
 }
 ```
 
-### 8. Delete Employee
+## 9. Delete Employee
 
-**DELETE** `/api/fbv/employees/1/`
-
-### 9. Search Employees
+**Method:** DELETE
 
 ```text
-GET /api/employees/search/?name=Arun
-GET /api/employees/search/?email=gmail
-GET /api/employees/search/?department_id=1
-GET /api/employees/search/?min_salary=30000&max_salary=60000
-GET /api/employees/search/?is_active=true
+http://127.0.0.1:8000/api/fbv/employees/1/
 ```
 
-### 10. Sort Employees
+---
 
-```text
-GET /api/employees/sort/?sort_by=name
-GET /api/employees/sort/?sort_by=salary
-GET /api/employees/sort/?sort_by=-salary
-```
+## 10. Validation Testing Data
 
-### 11. Pagination
-
-```text
-GET /api/employees/pagination/?page=1&page_size=5
-GET /api/employees/pagination/?page=2&page_size=5
-```
-
-### 12. Employee Profile
-
-**POST** `/api/employees/1/profile/`
+### Invalid Name
 
 ```json
 {
-    "address": "12 Main Road",
-    "city": "Chennai",
-    "state": "Tamil Nadu",
-    "pincode": "600001"
+    "name": "Jo"
 }
 ```
 
-**GET**
-
+Expected error:
 ```text
-GET /api/employees/1/profile/
+Name must contain at least 3 characters.
 ```
 
-**PUT** `/api/employees/1/profile/`
+### Invalid Email
 
 ```json
 {
-    "address": "25 Anna Nagar",
-    "city": "Chennai",
-    "state": "Tamil Nadu",
-    "pincode": "600002"
+    "email": "invalid-email"
 }
 ```
 
-**DELETE**
+Expected: Invalid email format.
 
-```text
-DELETE /api/employees/1/profile/
+### Duplicate Email
+
+Use an email address that already exists:
+
+```json
+{
+    "email": "john@example.com"
+}
 ```
 
-## Important Notes
+Expected error:
+```text
+Email already exists.
+```
 
-- Create departments and skills before creating employees.
-- The sample employee records assume department IDs 1 and 2, and skill IDs 1, 2 and 3.
-- Use `Content-Type: application/json` in Postman.
-- FBV uses `@api_view`.
-- CBV uses `APIView`.
-- No serializers are used.
-- Data is stored permanently in MySQL.
+### Invalid Age – Below 18
+
+```json
+{
+    "age": 16
+}
+```
+
+Expected error:
+```text
+Employee must be at least 18 years old.
+```
+
+### Invalid Age – Above 60
+
+```json
+{
+    "age": 65
+}
+```
+
+Expected error:
+```text
+Employee age cannot exceed 60.
+```
+
+### Invalid Salary
+
+```json
+{
+    "salary": "500.00"
+}
+```
+
+Expected error:
+```text
+Salary must be at least 1000.
+```
+
+### Invalid Gender
+
+```json
+{
+    "gender": "Unknown"
+}
+```
+
+Expected: Select Male, Female, or Other.
+
+### Invalid Department ID
+
+```json
+{
+    "department_id": 999
+}
+```
+
+Expected error:
+```text
+Invalid department ID.
+```
+
+### Invalid Skill IDs
+
+```json
+{
+    "skill_ids": [1, 2, 999]
+}
+```
+
+Expected error:
+```text
+Invalid skill IDs: [999]
+```
+
+---
+
+## 11. Testing Other View Types
+
+Use the same request bodies with the following endpoints.
+
+| View Type | List/Create Endpoint |
+|---|---|
+| Function-Based Views | `/api/fbv/employees/` |
+| Class-Based Views | `/api/cbv/employees/` |
+| Mixins | `/api/mixins/employees/` |
+| Generic Views | `/api/generic/employees/` |
+| ViewSet | `/api/viewset/employees/` |
+| GenericViewSet | `/api/generic-viewset/employees/` |
+| ModelViewSet | `/api/model-viewset/employees/` |
+| ReadOnlyModelViewSet | `/api/readonly-viewset/employees/` |
+
+**Note:** ReadOnlyModelViewSet supports only GET requests (list and retrieve). Use the other endpoints to test create, update, and delete operations.
