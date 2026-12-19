@@ -1,9 +1,9 @@
 from django.db import models
 
 
-# ======================================
-# DEPARTMENT MODEL
-# ======================================
+# ==========================================
+# 1. DEPARTMENT MODEL
+# ==========================================
 
 class Department(models.Model):
 
@@ -25,9 +25,9 @@ class Department(models.Model):
         return self.name
 
 
-# ======================================
-# SKILL MODEL
-# ======================================
+# ==========================================
+# 2. SKILL MODEL
+# ==========================================
 
 class Skill(models.Model):
 
@@ -40,9 +40,9 @@ class Skill(models.Model):
         return self.name
 
 
-# ======================================
-# EMPLOYEE MODEL
-# ======================================
+# ==========================================
+# 3. EMPLOYEE MODEL
+# ==========================================
 
 class Employee(models.Model):
 
@@ -52,9 +52,13 @@ class Employee(models.Model):
         ("Other", "Other"),
     ]
 
-    name = models.CharField(max_length=100)
+    name = models.CharField(
+        max_length=100
+    )
 
-    email = models.EmailField(unique=True)
+    email = models.EmailField(
+        unique=True
+    )
 
     phone = models.CharField(
         max_length=15,
@@ -75,7 +79,9 @@ class Employee(models.Model):
 
     joining_date = models.DateField()
 
-    is_active = models.BooleanField(default=True)
+    is_active = models.BooleanField(
+        default=True
+    )
 
     department = models.ForeignKey(
         Department,
@@ -89,17 +95,21 @@ class Employee(models.Model):
         blank=True
     )
 
-    created_at = models.DateTimeField(auto_now_add=True)
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
 
-    updated_at = models.DateTimeField(auto_now=True)
+    updated_at = models.DateTimeField(
+        auto_now=True
+    )
 
     def __str__(self):
         return self.name
 
 
-# ======================================
-# EMPLOYEE PROFILE MODEL
-# ======================================
+# ==========================================
+# 4. EMPLOYEE PROFILE MODEL
+# ==========================================
 
 class EmployeeProfile(models.Model):
 
@@ -111,11 +121,17 @@ class EmployeeProfile(models.Model):
 
     address = models.TextField()
 
-    city = models.CharField(max_length=100)
+    city = models.CharField(
+        max_length=100
+    )
 
-    state = models.CharField(max_length=100)
+    state = models.CharField(
+        max_length=100
+    )
 
-    pincode = models.CharField(max_length=10)
+    pincode = models.CharField(
+        max_length=10
+    )
 
     def __str__(self):
         return f"{self.employee.name} Profile"
