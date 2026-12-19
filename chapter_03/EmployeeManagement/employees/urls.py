@@ -1,73 +1,119 @@
-from django.urls import path
-from . import views
+from django.urls import path, include
+
+from rest_framework.routers import DefaultRouter
+
+from . import function_views
+from . import class_views
+
+from .mixin_views import (
+    EmployeeListCreateMixinView,
+    EmployeeDetailMixinView
+)
+
+from .generic_views import (
+    EmployeeListCreateGenericView,
+    EmployeeRetrieveUpdateDestroyGenericView
+)
+
+from .viewsets.viewset_views import EmployeeViewSet
+
+from .viewsets.generic_viewset_views import (
+    EmployeeGenericViewSet
+)
+
+from .viewsets.model_viewset_views import (
+    EmployeeModelViewSet
+)
+
+from .viewsets.readonly_viewset_views import (
+    EmployeeReadOnlyViewSet
+)
+
+
+# =========================================
+# ROUTER
+# =========================================
+
+router = DefaultRouter()
+
+router.register(
+    "viewset/employees",
+    EmployeeViewSet,
+    basename="employee-viewset"
+)
+
+router.register(
+    "generic-viewset/employees",
+    EmployeeGenericViewSet,
+    basename="employee-generic-viewset"
+)
+
+router.register(
+    "model-viewset/employees",
+    EmployeeModelViewSet,
+    basename="employee-model-viewset"
+)
+
+router.register(
+    "readonly-viewset/employees",
+    EmployeeReadOnlyViewSet,
+    basename="employee-readonly-viewset"
+)
+
+
+# =========================================
+# URL PATTERNS
+# =========================================
 
 urlpatterns = [
 
-    # Department API
-    path(
-        "departments/",
-        views.department_list,
-        name="department-list"
-    ),
-
-    # Skills API
-    path(
-        "skills/",
-        views.skill_list,
-        name="skill-list"
-    ),
-
-    # Employee CRUD - Function Based Views
+    # FBV
     path(
         "fbv/employees/",
-        views.employee_list,
-        name="fbv-employee-list"
+        function_views.employee_list_create
     ),
 
     path(
         "fbv/employees/<int:pk>/",
-        views.employee_detail,
-        name="fbv-employee-detail"
+        function_views.employee_detail
     ),
 
-    # Employee CRUD - Class Based Views
+    # CBV
     path(
         "cbv/employees/",
-        views.EmployeeListAPIView.as_view(),
-        name="cbv-employee-list"
+        class_views.EmployeeListCreateView.as_view()
     ),
 
     path(
         "cbv/employees/<int:pk>/",
-        views.EmployeeDetailAPIView.as_view(),
-        name="cbv-employee-detail"
+        class_views.EmployeeDetailView.as_view()
     ),
 
-    # Search
+    # MIXINS
     path(
-        "employees/search/",
-        views.employee_search,
-        name="employee-search"
+        "mixins/employees/",
+        EmployeeListCreateMixinView.as_view()
     ),
 
-    # Sorting
     path(
-        "employees/sort/",
-        views.employee_sort,
-        name="employee-sort"
+        "mixins/employees/<int:pk>/",
+        EmployeeDetailMixinView.as_view()
     ),
 
-    # Pagination
+    # GENERIC VIEWS
     path(
-        "employees/pagination/",
-        views.employee_pagination,
-        name="employee-pagination"
+        "generic/employees/",
+        EmployeeListCreateGenericView.as_view()
     ),
 
-    # Employee Profile
     path(
-        "employees/<int:employee_id>/profile/",
-        views.employee_profile,
-        name="employee-profile"
+        "generic/employees/<int:pk>/",
+        EmployeeRetrieveUpdateDestroyGenericView.as_view()
+    ),
+
+    # VIEWSETS
+    path(
+        "",
+        include(router.urls)
     ),
 ]
