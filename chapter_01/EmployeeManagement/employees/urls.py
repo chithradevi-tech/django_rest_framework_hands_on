@@ -8,10 +8,10 @@ from rest_framework.routers import DefaultRouter
 from . import mixin_views
 from . import generic_views
 
-from .viewset_views import EmployeeViewSet
-from .generic_viewset_views import EmployeeGenericViewSet
-from .model_viewset_views import EmployeeModelViewSet
-from .readonly_viewset_views import EmployeeReadOnlyViewSet
+from .viewsets.viewset_views import EmployeeViewSet
+from .viewsets.generic_viewset_views import EmployeeGenericViewSet
+from .viewsets.model_viewset_views import EmployeeModelViewSet
+from .viewsets.readonly_viewset_views import EmployeeReadOnlyViewSet
 
 
 urlpatterns = [
